@@ -10,6 +10,7 @@ import (
 	"sni/cmd/sni/appversion"
 	"sni/cmd/sni/config"
 	"sni/cmd/sni/logging"
+	"sni/cmd/sni/power"
 	"sni/cmd/sni/tray"
 	"sni/devices/snes/drivers/emunwa"
 	"sni/devices/snes/drivers/fxpakpro"
@@ -38,6 +39,11 @@ var (
 func main() {
 	// keep the initial goroutine on this thread for GUI threading purposes
 	runtime.LockOSThread()
+
+	// on macOS, keep this window-less tray process out of App Nap so it keeps
+	// servicing USB devices promptly instead of being throttled in the
+	// background (no-op on other platforms):
+	power.DisableAppNap("SNI maintains real-time communication with SNES devices")
 
 	// make the version info public in the appversion package because the main package cannot be imported:
 	appversion.Init(
